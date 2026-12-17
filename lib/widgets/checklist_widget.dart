@@ -26,6 +26,8 @@ class ChecklistWidgetService {
     required int backgroundColor,
     required int textColor,
     required String fontFamily,
+    required bool autoRotate,
+    required int rotationIntervalMinutes,
     required List<String> Function(ChecklistWidgetBoardOption board) itemsFor,
   }) async {
     ChecklistWidgetBoardOption? selected;
@@ -42,6 +44,8 @@ class ChecklistWidgetService {
         'backgroundColor': backgroundColor,
         'textColor': textColor,
         'fontFamily': fontFamily,
+        'autoRotate': autoRotate,
+        'rotationIntervalMinutes': rotationIntervalMinutes,
         'selectedBoardId': selectedBoardId,
         'boardsJson': jsonEncode(boards.map((board) => {
           'id': board.id,
@@ -62,6 +66,10 @@ class ChecklistWidgetSettings extends StatelessWidget {
   final int backgroundColor;
   final int textColor;
   final String fontFamily;
+  final bool autoRotate;
+  final int rotationIntervalMinutes;
+  final ValueChanged<bool> onAutoRotateChanged;
+  final ValueChanged<int> onRotationIntervalChanged;
   final VoidCallback onChangeBackground;
   final VoidCallback onChangeTextColor;
   final ValueChanged<String> onFontChanged;
@@ -71,6 +79,10 @@ class ChecklistWidgetSettings extends StatelessWidget {
     required this.backgroundColor,
     required this.textColor,
     required this.fontFamily,
+    required this.autoRotate,
+    required this.rotationIntervalMinutes,
+    required this.onAutoRotateChanged,
+    required this.onRotationIntervalChanged,
     required this.onChangeBackground,
     required this.onChangeTextColor,
     required this.onFontChanged,
@@ -147,6 +159,58 @@ class ChecklistWidgetSettings extends StatelessWidget {
             color: Color(textColor),
             onTap: onChangeTextColor,
           ),
+          const SizedBox(height: 18),
+          const Divider(),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(Icons.autorenew_rounded, size: 20,
+                  color: theme.colorScheme.primary),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text('تغییر خودکار چک‌لیست',
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
+              Switch(
+                value: autoRotate,
+                onChanged: onAutoRotateChanged,
+              ),
+            ],
+          ),
+          Text(
+            'با فعال‌سازی، ویجت بین همه چک‌لیست‌های غیرآرشیوی به‌صورت تصادفی جابه‌جا می‌شود.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (autoRotate) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Expanded(child: Text('فاصله تغییر محتوا')),
+                Text('$rotationIntervalMinutes دقیقه',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: theme.colorScheme.primary,
+                    )),
+              ],
+            ),
+            Slider(
+              value: rotationIntervalMinutes.toDouble(),
+              min: 2,
+              max: 120,
+              divisions: 118,
+              label: '$rotationIntervalMinutes دقیقه',
+              onChanged: (value) =>
+                  onRotationIntervalChanged(value.round()),
+            ),
+            Text(
+              'بازه قابل تنظیم: ۲ تا ۱۲۰ دقیقه. اجرای دقیق در پس‌زمینه ممکن است تحت تأثیر محدودیت‌های باتری اندروید قرار بگیرد.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
           const SizedBox(height: 15),
           Row(
             children: [
