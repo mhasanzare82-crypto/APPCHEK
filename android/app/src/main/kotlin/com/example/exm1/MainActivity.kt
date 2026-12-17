@@ -29,14 +29,9 @@ class MainActivity : FlutterFragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.action == openWidgetAction) {
-            // Send a single event if Flutter is already active. Otherwise leave it
-            // pending for Flutter to consume after its widget handler is installed.
             val channel = widgetChannel
-            if (channel != null) {
-                channel.invokeMethod("widgetOpened", null)
-            } else {
-                widgetLaunchPending = true
-            }
+            if (channel != null) channel.invokeMethod("widgetOpened", null)
+            else widgetLaunchPending = true
         }
     }
 
@@ -54,19 +49,15 @@ class MainActivity : FlutterFragmentActivity() {
                     val title = call.argument<String>("title") ?: "چک‌لیستی انتخاب نشده"
                     val items = call.argument<List<String>>("items") ?: emptyList()
                     val backgroundColor = call.argument<Int>("backgroundColor") ?: 0xFF202124.toInt()
-                    val textColor = (call.argument<Number>("textColor")?.toInt()) ?: 0xFFFFFFFF.toInt()
+                    val textColor = call.argument<Number>("textColor")?.toInt() ?: 0xFFFFFFFF.toInt()
                     val fontFamily = call.argument<String>("fontFamily") ?: "sans"
                     val selectedBoardId = call.argument<String>("selectedBoardId") ?: ""
                     val boardsJson = call.argument<String>("boardsJson") ?: "[]"
+                    val autoRotate = call.argument<Boolean>("autoRotate") ?: false
+                    val rotationIntervalMinutes = call.argument<Number>("rotationIntervalMinutes")?.toInt() ?: 15
                     ChecklistHomeWidgetProvider.saveBoardsSnapshot(this, boardsJson, selectedBoardId)
-                    ChecklistHomeWidgetProvider.saveAndRefresh(
-                        context = this,
-                        title = title,
-                        items = items,
-                        backgroundColor = backgroundColor,
-                        textColor = textColor,
-                        fontFamily = fontFamily
-                    )
+                    ChecklistHomeWidgetProvider.configureRotation(this, autoRotate, rotationIntervalMinutes)
+                    ChecklistHomeWidgetProvider.saveAndRefresh(this, title, items, backgroundColor, textColor, fontFamily)
                     result.success(true)
                 }
                 else -> result.notImplemented()
