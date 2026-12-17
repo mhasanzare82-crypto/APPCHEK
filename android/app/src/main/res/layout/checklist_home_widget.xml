@@ -199,7 +199,7 @@
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:minHeight="0dp"
-        android:text="به‌روزرسانی رنگ‌ها"
+        android:text="به‌روزرسانی رنگ و چک‌لیست"
         android:textAllCaps="false"
         android:textColor="#FFFFFFFF"
         android:textSize="12sp" />
