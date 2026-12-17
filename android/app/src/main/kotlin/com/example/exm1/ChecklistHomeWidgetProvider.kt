@@ -136,11 +136,21 @@ class ChecklistHomeWidgetProvider : AppWidgetProvider() {
     v.setViewVisibility(viewId, if (viewId == active.first || viewId == active.second || viewId == active.third) View.VISIBLE else View.GONE)
    }
    val backgroundColor = p.getInt("backgroundColor", 0xFF202124.toInt())
+   // Use SRC_IN so the selected color replaces the drawable's base color
+   // instead of being multiplied with the old dark gradient.
    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-    v.setColorStateList(R.id.widget_root, "setBackgroundTintList", ColorStateList.valueOf(backgroundColor))
+    v.setColorStateList(
+     R.id.widget_root,
+     "setBackgroundTintList",
+     ColorStateList.valueOf(backgroundColor)
+    )
    } else {
+    // RemoteViews exposes ColorStateList tinting only on API 31+.
+    // On older Android versions set the exact selected background color.
     v.setInt(R.id.widget_root, "setBackgroundColor", backgroundColor)
    }
+   // Keep the divider visually consistent with the chosen text color.
+   v.setInt(R.id.widget_divider, "setBackgroundColor", textColor)
    val pi = PendingIntent.getActivity(context, 7102,
     Intent(context, ChecklistPickerActivity::class.java),
     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
