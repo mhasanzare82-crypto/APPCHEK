@@ -195,14 +195,28 @@ class ChecklistWidgetSettings extends StatelessWidget {
                     )),
               ],
             ),
-            Slider(
-              value: rotationIntervalMinutes.toDouble(),
-              min: 2,
-              max: 120,
-              divisions: 118,
-              label: '$rotationIntervalMinutes دقیقه',
-              onChanged: (value) =>
-                  onRotationIntervalChanged(value.round()),
+            DropdownButtonFormField<int>(
+              initialValue: rotationIntervalMinutes,
+              isExpanded: true,
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: theme.colorScheme.surface,
+                contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 13, vertical: 11),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: border),
+                ),
+              ),
+              items: const [2, 5, 10, 15, 20, 25, 30, 45, 60, 90, 120]
+                  .map((minutes) => DropdownMenuItem<int>(
+                        value: minutes,
+                        child: Text('$minutes دقیقه'),
+                      ))
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) onRotationIntervalChanged(value);
+              },
             ),
             Text(
               'بازه قابل تنظیم: ۲ تا ۱۲۰ دقیقه. اجرای دقیق در پس‌زمینه ممکن است تحت تأثیر محدودیت‌های باتری اندروید قرار بگیرد.',
