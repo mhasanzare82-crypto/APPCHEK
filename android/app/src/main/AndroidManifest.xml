@@ -12,6 +12,7 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
                 <action android:name="com.example.exm1.ROTATE_CHECKLIST_WIDGET"/>
+                <action android:name="com.example.exm1.REFRESH_CHECKLIST_WIDGET"/>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/checklist_home_widget_info"/>
