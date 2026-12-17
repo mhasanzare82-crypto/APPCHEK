@@ -3,12 +3,7 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="22dp" />
-            <gradient
-                android:angle="135"
-                android:startColor="#FF34415F"
-                android:centerColor="#FF252F49"
-                android:endColor="#FF171E31"
-                android:type="linear" />
+            <solid android:color="#FF202124" />
             <stroke
                 android:width="1dp"
                 android:color="#66FFFFFF" />
