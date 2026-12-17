@@ -18,7 +18,9 @@ class ChecklistHomeWidgetProvider : AppWidgetProvider() {
  companion object {
   private const val PREFS = "checklist_home_widget"
   private const val ACTION_ROTATE = "com.example.exm1.ROTATE_CHECKLIST_WIDGET"
+  private const val ACTION_REFRESH = "com.example.exm1.REFRESH_CHECKLIST_WIDGET"
   private const val REQUEST_ROTATE = 7103
+  private const val REQUEST_REFRESH = 7104
 
   fun saveBoardsSnapshot(context: Context, boardsJson: String, selectedBoardId: String) {
    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -155,6 +157,10 @@ class ChecklistHomeWidgetProvider : AppWidgetProvider() {
     Intent(context, ChecklistPickerActivity::class.java),
     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
    v.setOnClickPendingIntent(R.id.widget_root, pi)
+   val refreshIntent = Intent(context, ChecklistHomeWidgetProvider::class.java).setAction(ACTION_REFRESH)
+   val refreshPending = PendingIntent.getBroadcast(context, REQUEST_REFRESH, refreshIntent,
+    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+   v.setOnClickPendingIntent(R.id.widget_refresh_button, refreshPending)
    manager.updateAppWidget(id, v)
   }
  }
@@ -163,6 +169,7 @@ class ChecklistHomeWidgetProvider : AppWidgetProvider() {
   super.onReceive(context, intent)
   when (intent.action) {
    "android.intent.action.BOOT_COMPLETED" -> scheduleNextRotation(context)
+   ACTION_REFRESH -> refreshAll(context)
    ACTION_ROTATE -> {
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     if (prefs.getBoolean("autoRotate", false)) {
