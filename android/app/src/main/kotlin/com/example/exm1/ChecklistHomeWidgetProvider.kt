@@ -169,7 +169,14 @@ class ChecklistHomeWidgetProvider : AppWidgetProvider() {
   super.onReceive(context, intent)
   when (intent.action) {
    "android.intent.action.BOOT_COMPLETED" -> scheduleNextRotation(context)
-   ACTION_REFRESH -> refreshAll(context)
+   ACTION_REFRESH -> {
+    // Manual refresh always advances to a different non-archived checklist
+    // when at least two are available, then redraws using saved appearance.
+    rotateToNextBoard(context)
+    refreshAll(context)
+    // Keep the configured automatic schedule alive without changing its settings.
+    scheduleNextRotation(context)
+   }
    ACTION_ROTATE -> {
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     if (prefs.getBoolean("autoRotate", false)) {
